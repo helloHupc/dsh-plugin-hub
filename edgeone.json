@@ -1,4 +1,4 @@
 {
-  "buildCommand": "mkdir -p site/data && cp data/plugins.json site/data/plugins.json",
+  "buildCommand": "node scripts/prepare_site_data.js",
   "outputDirectory": "./site"
 }

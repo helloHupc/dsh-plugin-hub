@@ -28,7 +28,7 @@ python3 scripts/aggregate.py
 python3 scripts/aggregate.py --offline
 
 # 本地预览站点
-mkdir -p site/data && cp data/plugins.json site/data/plugins.json
+node scripts/prepare_site_data.js
 cd site && python3 -m http.server 8000
 # 打开 http://localhost:8000
 ```
