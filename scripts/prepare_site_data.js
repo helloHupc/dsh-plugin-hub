@@ -24,7 +24,6 @@ const KEEP = [
   "id",
   "owner",
   "name",
-  "url",
   "description",
   "stars",
   "pushed_at",
@@ -33,7 +32,6 @@ const KEEP = [
   "tags",
   "npm",
   "official",
-  "status",
   "archived",
   "fork",
   "sources",
@@ -41,11 +39,17 @@ const KEEP = [
   "category",
 ];
 
+const DESCRIPTION_LIMIT = 200;
+
 const data = JSON.parse(fs.readFileSync(SRC, "utf8"));
 const plugins = data.plugins.map((p) => {
   const out = {};
   for (const key of KEEP) {
     if (p[key] !== undefined) out[key] = p[key];
+  }
+  // 页面最多展示 140 字，保留 200 字兼顾搜索
+  if (typeof out.description === "string") {
+    out.description = out.description.slice(0, DESCRIPTION_LIMIT);
   }
   return out;
 });

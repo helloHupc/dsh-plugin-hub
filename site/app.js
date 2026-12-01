@@ -136,6 +136,7 @@ function render() {
 function card(p) {
   const el = document.createElement("article");
   el.className = "card";
+  const href = p.url || `https://github.com/${p.id}`;
   const cat = tax(p.category);
   const cats2 = (p.categories || []).map((c) => tax(c)).filter(Boolean)
     .filter((c, i, a) => a.findIndex((x) => x.id === c.id) === i);
@@ -149,7 +150,7 @@ function card(p) {
 
   el.innerHTML = `
     <div class="card-top">
-      <a class="name" href="${esc(p.url)}" target="_blank" rel="noopener">${esc(p.id)}</a>
+      <a class="name" href="${esc(href)}" target="_blank" rel="noopener">${esc(p.id)}</a>
       <span class="star">★ ${p.stars != null ? p.stars.toLocaleString() : "–"}</span>
     </div>
     <div class="meta">
