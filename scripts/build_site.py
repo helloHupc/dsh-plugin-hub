@@ -8,7 +8,7 @@ SEO 静态构建:从 data/plugins.json 生成可爬取的 site/index.html + robo
 另注入:title/description/keywords、canonical、OG 分享标签、JSON-LD 结构化数据。
 
 用法:
-    python3 scripts/build_site.py                 # SITE_URL 默认 dsh-plugin-hub.hupc.site
+    python3 scripts/build_site.py                 # SITE_URL 默认 dsh-plugin-hub.cn
     SITE_URL=https://xxx python3 scripts/build_site.py
     python3 scripts/build_site.py --url https://xxx
 """
@@ -35,7 +35,7 @@ CAT_ZH = {
     "tui": "桌面与终端", "cost": "成本与用量", "security": "安全与权限",
     "fun": "娱乐", "uncategorized": "未分类",
 }
-DEFAULT_URL = "https://dsh-plugin-hub.hupc.site"
+DEFAULT_URL = "https://dsh-plugin-hub.cn"
 
 
 def esc(s):
