@@ -446,7 +446,7 @@ git push origin main
 
 ## 7. 风险与注意事项
 
-1. **HTTPS 证书是当前第一优先级**：现在 `https://dsh-plugin-hub.cn` 的证书是 `*.cdn.myqcloud.com`，浏览器会报错，不能直接作为主域名。
+1. **HTTPS 证书（已完成）**：2026-12-01 已配置 TrustAsia DV 证书（CN=dsh-plugin-hub.cn，有效期至 2027-02-28），HTTP 已 301 到 HTTPS；后续注意证书自动续签状态。
 2. **ICP 备案**：`.cn` 域名在腾讯云国内节点使用需要备案；如果还没备案，先走备案流程，否则自定义域名无法正常使用国内加速。
 3. **不要先删旧域名**：旧域名有很多历史外链和搜索引擎收录，直接删除等于丢掉这些权重。
 4. **canonical 与 301 的顺序**：先让新域名 canonical 指向自己，再把旧域名 301 过来；反过来会造成信号冲突。
@@ -457,9 +457,7 @@ git push origin main
 
 ---
 
-## 8. 本次仓库已完成的改动
-
-截至本方案生成时，已在工作区完成（尚未提交/部署）：
+## 8. 本次仓库已完成的改动（已提交并部署）
 
 - `scripts/build_site.py`
   - 文件头注释默认域名改为 `dsh-plugin-hub.cn`
@@ -468,18 +466,29 @@ git push origin main
   - 线上地址改为 `https://dsh-plugin-hub.cn`
 - `site/index.html`、`site/robots.txt`、`site/sitemap.xml`
   - 已通过 `python3 scripts/build_site.py` 重新生成，canonical/OG/JSON-LD/sitemap 均为新域名
+- `scripts/prepare_site_data.js` + `edgeone.json`
+  - 新增站点数据裁剪脚本：把 29.9MB 的全量 `data/plugins.json` 精简为 23.01MB 的 `site/data/plugins.json`，避开 EdgeOne Makers 单文件 25MB 限制
+  - `edgeone.json` 的 `buildCommand` 改为 `node scripts/prepare_site_data.js`
 
-确认后执行：
+关联提交：
 
-```bash
-cd /Users/hupc/AgentTest/dsh-plugin-hub
-git diff --stat
-git add scripts/build_site.py README.md site/index.html site/robots.txt site/sitemap.xml
-git commit -m "chore: switch canonical domain to dsh-plugin-hub.cn"
-git push origin main
-```
+| 提交 | 内容 |
+|---|---|
+| `9dfdfae` | `chore: switch canonical domain to dsh-plugin-hub.cn` |
+| `2b3b234` | `fix: generate compact site data for EdgeOne 25MB limit` |
 
-> 生产发布前请务必先完成 Phase 1 的新域名 HTTPS 证书配置，否则新域名的 canonical 会指向一个证书错误的地址。
+---
+
+## 9. 执行记录（2026-12-01）
+
+| 时间 | 事件 |
+|---|---|
+| 11:49 | 验证新域名 HTTPS：TrustAsia DV 证书，CN=dsh-plugin-hub.cn，有效期至 2027-02-28；HTTP 301 → HTTPS |
+| 11:52 | 首次部署失败：`data/plugins.json` 为 29.9MB，超过 EdgeOne Makers 单文件 25MB 限制 |
+| 11:53 | 新增 `scripts/prepare_site_data.js`，生成 23.01MB 的站点数据 |
+| 11:54 | 重新部署成功，Deployment ID：`dpcnkh27ften` |
+| 11:55 | 验证新域名：canonical、og:url、robots、sitemap 均为 `https://dsh-plugin-hub.cn/`；`/data/plugins.json` 返回 39,887 条数据 |
+| 待办 | 旧域名 301（阿里云 ESA 重定向规则）、百度/Google/Bing 提交、观察 3–6 个月后收尾 |
 
 ---
 
