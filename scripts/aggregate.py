@@ -84,23 +84,31 @@ CATEGORY_LABELS = {
 CURATED_CAT_HINT = {
     # dshworks category
     "bundle": "dev", "plugin": None, "official": "dev", "integrations": "notify",
-    # kejixiaoliang category id
-    "ui": "ui", "theme": "theme", "model": "model", "session": "memory",
-    "memory": "memory", "tools": "tools", "skill": "skill", "workflow": "workflow",
+    # kejixiaoliang category id (含新版 web/data.js 分类)
+    "ui": "ui", "theme": "theme", "ui-themes": "theme", "model": "model",
+    "session": "memory", "memory": "memory", "tools": "tools", "mcp": "tools",
+    "skill": "skill", "skills": "skill", "workflow": "workflow",
     "notify": "notify", "dev": "dev", "market": "market", "fun": "fun",
+    "desktop": "tui", "tui": "tui", "mobile": "mobile", "security": "security",
+    "cost": "cost", "vision": "vision",
     # ZASENJC categories
     "development": "dev", "agent-session": "skill", "data": "tools",
     "security": "security", "operations": "workflow", "lifestyle": "fun",
     "other": None,
+    # bruc3van/awesome-dsh-plugin-pro categories
+    "ecosystem-resources": "market", "utilities": "tools", "media-vision": "vision",
+    "web-browser": "tools", "multi-agents": "workflow", "ui-experience": "ui",
+    "agents-workflows": "workflow", "integrations-sharing": "notify",
+    "knowledge-research": "memory", "developer-tools": "dev",
 }
 
 # ---------------------------------------------------------------------------
-# 数据源定义
+# 数据源定义(8 个:多主题实时搜索 + 多家万级结构化库互为备份 + 社区精选)
 # ---------------------------------------------------------------------------
 SOURCES = [
     {
         "id": "github_topic",
-        "label": "GitHub dsh-plugin topic(实时)",
+        "label": "GitHub DSH 相关 Topics(实时)",
         "cache": "github_topic.json",
         "fetch": lambda: fetch_github_topic(),
     },
@@ -111,10 +119,22 @@ SOURCES = [
         "fetch": lambda: fetch_json("https://raw.githubusercontent.com/dshworks/awesome-dsh-plugins/main/data/plugins.json"),
     },
     {
+        "id": "dsh_radar",
+        "label": "AdamPlatin123/dsh-plugin-radar",
+        "cache": "dsh_radar_plugins.json",
+        "fetch": lambda: fetch_json("https://raw.githubusercontent.com/AdamPlatin123/dsh-plugin-radar/main/data/plugins-all.json"),
+    },
+    {
+        "id": "market_pro",
+        "label": "bruc3van/awesome-dsh-plugin-pro",
+        "cache": "market_pro_index.json",
+        "fetch": lambda: fetch_json("https://raw.githubusercontent.com/bruc3van/awesome-dsh-plugin-pro/main/data/dsh-market-index.json"),
+    },
+    {
         "id": "kejixiaoliang",
-        "label": "kejixiaoliang/awesome-dsh-plugins(中文分类)",
+        "label": "kejixiaoliang/awesome-dsh-plugins(中文精选)",
         "cache": "kejixiaoliang.json",
-        "fetch": lambda: fetch_json("https://raw.githubusercontent.com/kejixiaoliang/awesome-dsh-plugins/main/data/plugins.json"),
+        "fetch": lambda: fetch_kejixiaoliang(),
     },
     {
         "id": "zasenjc",
@@ -218,20 +238,48 @@ def read_cache(name):
 
 
 # ---------------------------------------------------------------------------
-# GitHub topic 搜索(Search API,无 token 时 10 页 × 100 = 上限 1000 条)
+# GitHub topic 搜索(主标签 dsh-plugin 10 页 + 衍生标签 dsh-plugins/deepseek-harness-plugin/dsh-skill 各 3 页)
 # ---------------------------------------------------------------------------
+GITHUB_TOPICS = [
+    ("dsh-plugin", 10),
+    ("dsh-plugins", 3),
+    ("deepseek-harness-plugin", 3),
+    ("dsh-skill", 3),
+]
+
+
 def fetch_github_topic():
-    all_items = []
-    for page in range(1, 11):
-        url = ("https://api.github.com/search/repositories?q=topic:dsh-plugin"
-               "&sort=updated&order=desc&per_page=100&page=%d" % page)
-        d = fetch_json(url)
-        items = d.get("items", [])
-        all_items.extend(items)
-        if len(items) < 100:
-            break
-        time.sleep(1.2)  # 无 token 搜索限流 10 次/分钟
+    has_token = bool(os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN"))
+    delay = 0.65 if has_token else 2.2
+    seen = {}
+    for topic, max_pages in GITHUB_TOPICS:
+        for page in range(1, max_pages + 1):
+            url = (f"https://api.github.com/search/repositories?q=topic:{topic}"
+                   f"&sort=updated&order=desc&per_page=100&page={page}")
+            try:
+                d = fetch_json(url)
+            except Exception as e:  # noqa: BLE001
+                print(f"    ! topic:{topic} page {page} 失败({e}),跳过后续页")
+                break
+            items = d.get("items", [])
+            for it in items:
+                k = (it.get("full_name") or "").lower()
+                if k and k not in seen:
+                    seen[k] = it
+            if len(items) < 100:
+                break
+            time.sleep(delay)
+    all_items = list(seen.values())
     return {"collected": len(all_items), "items": all_items}
+
+
+def fetch_kejixiaoliang():
+    """kejixiaoliang 已迁移至 web/data.js (window.__DSH_DATA__ = {...})。"""
+    raw = fetch_text("https://raw.githubusercontent.com/kejixiaoliang/awesome-dsh-plugins/main/web/data.js")
+    m = re.search(r"window\.__DSH_DATA__\s*=\s*(\{.*\})\s*;?\s*$", raw, re.S)
+    if not m:
+        raise ValueError("无法从 kejixiaoliang web/data.js 解析 __DSH_DATA__")
+    return json.loads(m.group(1))
 
 
 # ---------------------------------------------------------------------------
@@ -291,17 +339,92 @@ def parse_kejixiaoliang(doc):
     out = []
     for p in doc.get("plugins", []):
         full = p.get("fullName") or ""
+        if not full and p.get("owner") and p.get("repo"):
+            full = f"{p['owner']}/{p['repo']}"
         if "/" not in full:
             continue
-        cat = (p.get("category") or {}).get("id")
+        raw_cat = p.get("category")
+        cat = raw_cat.get("id") if isinstance(raw_cat, dict) else (raw_cat if isinstance(raw_cat, str) else None)
+        npm = p.get("npmName")
+        install = (p.get("install") or "").strip()
+        if not npm and install.startswith("dsh plugin add "):
+            cand = install[len("dsh plugin add "):].strip().split()[0]
+            if cand and not cand.startswith("http") and not cand.startswith("git"):
+                npm = cand
         out.append({
             "full_name": full,
             "url": p.get("url") or "https://github.com/" + full,
             "description": p.get("description"),
             "stars": p.get("stars"),
             "pushed_at": p.get("pushedAt"),
-            "npm": p.get("npmName"),
+            "npm": npm,
             "curated_categories": [cat] if cat else [],
+        })
+    return out
+
+
+def parse_dsh_radar(doc):
+    """AdamPlatin123/dsh-plugin-radar data/plugins-all.json。"""
+    out = []
+    for p in doc.get("plugins", []):
+        repo = (p.get("repo") or "").strip()
+        if "/" not in repo:
+            continue
+        desc = (p.get("desc") or "").strip()
+        if desc in ("-", "—", "–", "N/A"):
+            desc = None
+        out.append({
+            "full_name": repo,
+            "url": "https://github.com/" + repo,
+            "description": desc or None,
+            "stars": p.get("stars"),
+            "status": p.get("verdict") if p.get("verdict") == "ok" else None,
+            "curated_categories": [],
+        })
+    return out
+
+
+GH_REPO_URL_RE = re.compile(r"github\.com/([^/]+)/([^/#?]+)")
+
+
+def parse_market_pro(doc):
+    """bruc3van/awesome-dsh-plugin-pro data/dsh-market-index.json。"""
+    out = []
+    for p in doc.get("plugins", []):
+        repo_url = (p.get("repository") or {}).get("url") or ""
+        m = GH_REPO_URL_RE.search(repo_url)
+        if not m:
+            continue
+        owner, name = m.group(1), m.group(2)
+        if name.endswith(".git"):
+            name = name[:-4]
+        full = f"{owner}/{name}"
+        meta = p.get("metadata") or {}
+        labels = meta.get("labels") or []
+        sort_keys = meta.get("sortKeys") or {}
+        desc_obj = p.get("description") or {}
+        desc = None
+        if isinstance(desc_obj, dict):
+            desc = desc_obj.get("zh") or desc_obj.get("en")
+        elif isinstance(desc_obj, str):
+            desc = desc_obj
+        pushed_at = None
+        ts = sort_keys.get("repositoryUpdated")
+        if isinstance(ts, (int, float)) and ts > 0:
+            try:
+                pushed_at = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+            except (ValueError, OSError):
+                pass
+        npm = p.get("name") if "npm" in labels and p.get("name") else None
+        cat = meta.get("category")
+        out.append({
+            "full_name": full,
+            "url": f"https://github.com/{full}",
+            "description": desc,
+            "stars": sort_keys.get("stars"),
+            "pushed_at": pushed_at,
+            "npm": npm,
+            "curated_categories": [cat] if isinstance(cat, str) and cat else [],
         })
     return out
 
@@ -515,6 +638,10 @@ def main():
             parsed[src["id"]] = parse_github_topic(data)
         elif src["id"] == "dshworks":
             parsed[src["id"]] = parse_dshworks(data)
+        elif src["id"] == "dsh_radar":
+            parsed[src["id"]] = parse_dsh_radar(data)
+        elif src["id"] == "market_pro":
+            parsed[src["id"]] = parse_market_pro(data)
         elif src["id"] == "kejixiaoliang":
             parsed[src["id"]] = parse_kejixiaoliang(data)
         elif src["id"] == "zasenjc":

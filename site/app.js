@@ -38,8 +38,10 @@ const LANG_COLORS = {
 };
 
 const SOURCE_LABELS = {
-  github_topic: "GitHub Topic",
+  github_topic: "GitHub Topics",
   dshworks: "dshworks",
+  dsh_radar: "dsh-plugin-radar",
+  market_pro: "DSH Market Pro",
   kejixiaoliang: "kejixiaoliang",
   zasenjc: "ZASENJC",
   awesome_readme: "awesome-dsh",
