@@ -53,6 +53,8 @@ const ICON_CHECK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 
 const state = {
   data: null,
+  summary: null,
+  isPartial: false,
   pluginsById: new Map(),
   taxMap: new Map(),
   anchorTs: Date.now(),
@@ -136,37 +138,153 @@ async function copyText(text, btn) {
   }
 }
 
-// ---- 初始化加载 ----
+// ---- 初始化加载（支持分片并发加载 + 首片优先交互 + 旧版单文件回退） ----
+async function fetchJsonWithRetry(url, retries = 1) {
+  let lastErr = null;
+  for (let i = 0; i <= retries; i++) {
+    try {
+      const res = await fetch(url, { cache: "no-cache" });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return await res.json();
+    } catch (e) {
+      lastErr = e;
+    }
+  }
+  throw lastErr;
+}
+
+function setLoadingLabel(text, done = false) {
+  const pill = $("loading-pill");
+  if (!pill) return;
+  pill.classList.toggle("done", done);
+  const span = pill.querySelector("span:last-child");
+  if (span && text) span.textContent = text;
+}
+
 async function init() {
   try {
-    const res = await fetch("data/plugins.json", { cache: "no-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    state.data = await res.json();
+    const manifestRes = await fetch("data/manifest.json", { cache: "no-cache" });
+    if (manifestRes.ok) {
+      const manifest = await manifestRes.json();
+      await loadFromManifest(manifest);
+      return;
+    }
   } catch (e) {
-    $("loading-pill").classList.add("done");
+    // 回退到旧版单文件模式
+  }
+
+  try {
+    setLoadingLabel("同步全量数据中");
+    const legacy = await fetchJsonWithRetry("data/plugins.json", 1);
+    state.data = legacy;
+    state.summary = null;
+    state.isPartial = false;
+    initTaxonomyAndMeta();
+    indexPlugins(state.data.plugins);
+    setLoadingLabel("", true);
+    renderStats();
+    renderCats();
+    renderSpotlight();
+    state.dirty = true;
+    render();
+  } catch (e) {
+    setLoadingLabel("", true);
     $("result-count").textContent = "全量数据加载失败，当前展示静态热门列表";
+    showToast(`数据加载失败：${e.message}`);
+  }
+}
+
+async function loadFromManifest(manifest) {
+  const chunks = manifest.chunks || [];
+  state.data = {
+    meta: manifest.meta,
+    taxonomy: manifest.taxonomy,
+    plugins: [],
+  };
+  state.summary = manifest.summary || null;
+  state.isPartial = chunks.length > 1;
+  initTaxonomyAndMeta();
+  renderStats();
+  renderCats();
+
+  if (!chunks.length) {
+    state.isPartial = false;
+    setLoadingLabel("", true);
+    state.dirty = true;
+    render();
+    return;
+  }
+
+  let loadedCount = 0;
+  const totalChunks = chunks.length;
+  setLoadingLabel(`加载索引 0/${totalChunks}`);
+
+  const chunkPromises = chunks.map((c) =>
+    fetchJsonWithRetry(`data/${c.file}`, 1).then((items) => {
+      loadedCount += 1;
+      if (loadedCount < totalChunks) {
+        setLoadingLabel(`同步全量索引 ${loadedCount}/${totalChunks}`);
+      }
+      return items;
+    })
+  );
+
+  // 首片（Top 热门插件）就绪即渲染，显著缩短首屏可交互时间
+  try {
+    const firstChunk = await chunkPromises[0];
+    indexPlugins(firstChunk);
+    state.data.plugins = firstChunk;
+    renderSpotlight();
+    state.dirty = true;
+    render();
+  } catch (e) {
+    setLoadingLabel("", true);
+    $("result-count").textContent = "首片数据加载失败，当前展示静态热门列表";
     showToast(`数据加载失败：${e.message}`);
     return;
   }
 
-  prepareIndex();
-  $("loading-pill").classList.add("done");
-  renderStats();
-  renderCats();
+  if (totalChunks === 1) {
+    state.isPartial = false;
+    setLoadingLabel("", true);
+    return;
+  }
+
+  // 等待其余分片全部并发加载完成后无缝合并
+  const restResults = await Promise.allSettled(chunkPromises.slice(1));
+  const merged = state.data.plugins.slice();
+  let failedChunks = 0;
+  for (const r of restResults) {
+    if (r.status === "fulfilled" && Array.isArray(r.value)) {
+      indexPlugins(r.value);
+      for (let i = 0; i < r.value.length; i++) merged.push(r.value[i]);
+    } else {
+      failedChunks += 1;
+    }
+  }
+  state.data.plugins = merged;
+  state.isPartial = false;
+  setLoadingLabel("", true);
+  if (failedChunks > 0) {
+    showToast(`有 ${failedChunks} 个分片加载失败，已展示已加载的 ${merged.length.toLocaleString()} 条插件`);
+  }
   renderSpotlight();
   state.dirty = true;
   render();
 }
 
-function prepareIndex() {
+function initTaxonomyAndMeta() {
   const d = state.data;
   state.taxMap.clear();
   for (const t of d.taxonomy || []) state.taxMap.set(t.id, t);
   const genTs = d.meta && d.meta.generated_at ? Date.parse(d.meta.generated_at) : NaN;
   state.anchorTs = Number.isFinite(genTs) ? genTs : Date.now();
-
   state.pluginsById.clear();
-  for (const p of d.plugins) {
+}
+
+function indexPlugins(list) {
+  for (let i = 0; i < list.length; i++) {
+    const p = list[i];
     state.pluginsById.set(p.id, p);
     p._ts = p.pushed_at ? (Date.parse(p.pushed_at) || 0) : 0;
     p._srcCount = (p.sources || []).length;
@@ -186,12 +304,13 @@ function prepareIndex() {
 function renderStats() {
   const m = state.data.meta;
   const ps = state.data.plugins;
-  const npmCount = ps.reduce((acc, p) => acc + (p.npm ? 1 : 0), 0);
-  const multiCount = ps.reduce((acc, p) => acc + (p._srcCount >= 2 ? 1 : 0), 0);
+  const sum = state.summary;
+  const npmCount = sum ? sum.npm_count : ps.reduce((acc, p) => acc + (p.npm ? 1 : 0), 0);
+  const multiCount = sum ? sum.multi_count : ps.reduce((acc, p) => acc + (p._srcCount >= 2 ? 1 : 0), 0);
   const totalSources = m.raw_counts ? Object.keys(m.raw_counts).length : 0;
   const liveSet = new Set(m.live_sources || []);
 
-  $("stat-total").textContent = m.total.toLocaleString();
+  $("stat-total").textContent = (sum ? sum.total : m.total).toLocaleString();
   $("stat-npm").textContent = npmCount.toLocaleString();
   $("stat-multi").textContent = multiCount.toLocaleString();
   $("stat-sources").textContent = `${totalSources} 源 (${liveSet.size} 实时)`;
@@ -201,9 +320,15 @@ function renderStats() {
 
   // 热门分类分布条 + 图例
   const counts = {};
-  for (const p of ps) {
-    if (p.category && p.category !== "uncategorized") {
-      counts[p.category] = (counts[p.category] || 0) + 1;
+  if (sum && sum.cat_counts) {
+    for (const [k, v] of Object.entries(sum.cat_counts)) {
+      if (k && k !== "uncategorized") counts[k] = v;
+    }
+  } else {
+    for (const p of ps) {
+      if (p.category && p.category !== "uncategorized") {
+        counts[p.category] = (counts[p.category] || 0) + 1;
+      }
     }
   }
   const top6 = Object.entries(counts).sort((a, b) => b[1] - a[1]).slice(0, 6);
@@ -324,13 +449,18 @@ function renderCats() {
   const wrap = $("cats");
   wrap.innerHTML = "";
   const count = {};
-  for (const p of state.data.plugins) count[p.category] = (count[p.category] || 0) + 1;
+  if (state.summary && state.summary.cat_counts) {
+    Object.assign(count, state.summary.cat_counts);
+  } else {
+    for (const p of state.data.plugins) count[p.category] = (count[p.category] || 0) + 1;
+  }
 
+  const totalAll = state.summary ? state.summary.total : state.data.plugins.length;
   const allBtn = document.createElement("button");
   allBtn.type = "button";
   allBtn.className = "cat-chip cat-chip-all";
   allBtn.dataset.id = "__all__";
-  allBtn.innerHTML = `<span>全部</span><i>${state.data.plugins.length.toLocaleString()}</i>`;
+  allBtn.innerHTML = `<span>全部</span><i>${totalAll.toLocaleString()}</i>`;
   allBtn.onclick = () => {
     state.cats.clear();
     state.page = 1;
@@ -464,7 +594,8 @@ function render() {
   if (state.page > pages) state.page = pages;
   const slice = list.slice((state.page - 1) * state.size, state.page * state.size);
 
-  $("result-count").innerHTML = `共找到 <strong>${total.toLocaleString()}</strong> 个插件 · 第 ${state.page} / ${pages.toLocaleString()} 页`;
+  const suffix = state.isPartial ? "（已加载热门首片，全量同步中…）" : "";
+  $("result-count").innerHTML = `共找到 <strong>${total.toLocaleString()}</strong> 个插件 · 第 ${state.page} / ${pages.toLocaleString()} 页${suffix}`;
 
   const grid = $("grid");
   grid.innerHTML = "";
