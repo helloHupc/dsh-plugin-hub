@@ -12,57 +12,232 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
-<header class="topbar">
-  <div class="wrap">
-    <div class="topbar-top">
-      <h1><span class="logo-wrap"><img class="logo" src="logo.png" alt="DeepSeek"></span> DSH 插件聚合站</h1>
-      <div class="actions">
-        <button id="theme-btn" type="button" title="切换浅色/深色外观">🌙</button>
-        <a class="github" href="https://github.com/helloHupc/dsh-plugin-hub" target="_blank" rel="noopener" title="GitHub 仓库">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
-          <span>GitHub</span>
-        </a>
+<div class="bg-canvas" aria-hidden="true">
+  <div class="bg-glow bg-glow-a"></div>
+  <div class="bg-glow bg-glow-b"></div>
+  <div class="bg-grid"></div>
+</div>
+
+<nav class="navbar">
+  <div class="wrap nav-inner">
+    <a class="brand" href="./" aria-label="DSH 插件聚合站首页">
+      <span class="logo-wrap"><img class="logo" src="logo.png" alt="DeepSeek"></span>
+      <span class="brand-text">
+        <span class="brand-name">DSH 插件聚合站</span>
+        <span class="brand-sub">DeepSeek Harness 生态索引</span>
+      </span>
+    </a>
+    <div class="nav-actions">
+      <span class="sync-pill" id="sync-pill" title="GitHub Actions 每小时自动拉取并构建部署">
+        <span class="pulse-dot" aria-hidden="true"></span>
+        <span id="nav-updated">{{STAT_UPDATED}}</span>
+      </span>
+      <button id="theme-btn" class="icon-btn" type="button" title="切换浅色/深色外观" aria-label="切换浅色/深色外观"></button>
+      <a class="nav-github" href="https://github.com/helloHupc/dsh-plugin-hub" target="_blank" rel="noopener" title="访问 GitHub 仓库">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+        <span>GitHub</span>
+      </a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-grid">
+    <div class="hero-main">
+      <div class="hero-kicker">
+        <span class="kicker-badge">多源实时聚合</span>
+        <span class="kicker-text">覆盖 6 大社区数据源 · 自动去重与智能分类</span>
+      </div>
+      <h1 class="hero-title">探索 DeepSeek Harness<br>全网插件生态</h1>
+      <p class="hero-desc">一站式检索社区热门技能包、模型接入、MCP 工具与终端扩展，直接复制 <code>dsh plugin add</code> 命令即可安装。</p>
+
+      <div class="hero-search-wrap">
+        <div class="search-box">
+          <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <input id="search" type="search" placeholder="搜索插件名、作者、描述或标签，支持空格多关键词…" autocomplete="off" spellcheck="false">
+          <button id="search-clear" class="search-clear" type="button" title="清空搜索" hidden aria-label="清空搜索">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+          <kbd class="search-kbd" title="按 / 键快速聚焦搜索">/</kbd>
+        </div>
+        <div class="hot-queries" aria-label="热门搜索词">
+          <span class="hot-label">热搜</span>
+          <button type="button" class="hot-tag" data-q="mcp">mcp</button>
+          <button type="button" class="hot-tag" data-q="skill">skill</button>
+          <button type="button" class="hot-tag" data-q="memory">memory</button>
+          <button type="button" class="hot-tag" data-q="theme">theme</button>
+          <button type="button" class="hot-tag" data-q="tts">tts</button>
+          <button type="button" class="hot-tag" data-q="terminal">terminal</button>
+        </div>
       </div>
     </div>
-    <p class="sub">全网 DeepSeek Harness 插件 · 多源聚合 · 自动分类 · 每小时刷新</p>
-    <div class="stats" id="stats">
-      <span class="stat">插件总数 <b id="stat-total">–</b></span>
-      <span class="stat">数据来源 <b id="stat-sources">–</b></span>
-      <span class="stat">最后刷新 <b id="stat-updated">–</b></span>
-    </div>
+
+    <aside class="telemetry-card" aria-label="生态数据概览">
+      <div class="telemetry-head">
+        <span class="telemetry-title">生态脉搏</span>
+        <span class="telemetry-live" id="stat-sources">{{STAT_SOURCES}}</span>
+      </div>
+      <div class="telemetry-hero-num">
+        <b id="stat-total">{{STAT_TOTAL}}</b>
+        <span>个已去重插件</span>
+      </div>
+      <div class="telemetry-metrics">
+        <div class="metric-box">
+          <span class="metric-label">支持一键安装</span>
+          <b id="stat-npm" class="metric-val metric-mint">{{STAT_NPM}}</b>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">多源交叉验证</span>
+          <b id="stat-multi" class="metric-val metric-blue">{{STAT_MULTISRC}}</b>
+        </div>
+        <div class="metric-box">
+          <span class="metric-label">最近同步时间</span>
+          <b id="stat-updated" class="metric-val metric-time">{{STAT_UPDATED}}</b>
+        </div>
+      </div>
+      <div class="dist-section">
+        <div class="dist-head">
+          <span>热门分类分布</span>
+          <span class="dist-hint">点击色块快速筛选</span>
+        </div>
+        <div class="dist-bar" id="dist-bar">{{STATIC_CAT_BAR}}</div>
+        <div class="dist-legend" id="dist-legend"></div>
+      </div>
+    </aside>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="toolbar">
-    <input id="search" type="search" placeholder="搜索插件名 / 描述 / 标签(如: memory, tts, mcp…)" autocomplete="off">
-    <select id="sort">
-      <option value="stars">按 Star 排序</option>
-      <option value="pushed">按最近更新</option>
-      <option value="name">按名称</option>
-    </select>
-    <select id="size">
-      <option value="24">24 条/页</option>
-      <option value="48" selected>48 条/页</option>
-      <option value="96">96 条/页</option>
-    </select>
+<main class="wrap main-content">
+  <section class="spotlight-section" id="spotlight-section">
+    <div class="section-head">
+      <div class="section-title-group">
+        <h2>热门风向标</h2>
+        <span class="section-sub">社区高星与官方代表插件</span>
+      </div>
+      <div class="spotlight-tabs" role="tablist" aria-label="榜单切换">
+        <button type="button" class="tab-btn active" data-tab="top" role="tab" aria-selected="true">高星精选</button>
+        <button type="button" class="tab-btn" data-tab="npm" role="tab" aria-selected="false">一键安装热门</button>
+        <button type="button" class="tab-btn" data-tab="fresh" role="tab" aria-selected="false">最新活跃</button>
+      </div>
+    </div>
+    <div class="spotlight-grid" id="spotlight-grid">{{STATIC_SPOTLIGHT}}</div>
   </section>
 
-  <section class="cats" id="cats"></section>
+  <section class="explorer-section" id="explorer">
+    <div class="control-dock">
+      <div class="dock-row">
+        <div class="quick-filters" role="group" aria-label="快捷筛选">
+          <button type="button" class="toggle-chip" id="filter-npm" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polyline points="4 17 10 11 4 5"/><line x1="12" y1="19" x2="20" y2="19"/></svg>
+            <span>可一键安装</span>
+          </button>
+          <button type="button" class="toggle-chip" id="filter-multi" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <span>多源收录</span>
+          </button>
+          <button type="button" class="toggle-chip" id="filter-recent" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+            <span>近 7 天更新</span>
+          </button>
+        </div>
 
-  <div class="resultbar">
-    <span id="result-count"></span>
-  </div>
+        <div class="dock-controls">
+          <div class="select-wrap">
+            <select id="sort" aria-label="排序方式">
+              <option value="stars">按 Star 热度</option>
+              <option value="pushed">按最近更新</option>
+              <option value="sources">按收录源数</option>
+              <option value="name">按名称 A–Z</option>
+            </select>
+          </div>
+          <div class="select-wrap">
+            <select id="size" aria-label="每页显示条数">
+              <option value="24">24 / 页</option>
+              <option value="48" selected>48 / 页</option>
+              <option value="96">96 / 页</option>
+            </select>
+          </div>
+          <div class="view-switch" role="group" aria-label="视图模式">
+            <button type="button" class="view-btn active" data-view="grid" title="卡片视图" aria-label="卡片视图">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            </button>
+            <button type="button" class="view-btn" data-view="list" title="紧凑列表视图" aria-label="紧凑列表视图">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
 
-  <section class="grid" id="grid">{{STATIC_CARDS}}</section>
+      <div class="cats-wrap">
+        <div class="cats" id="cats" aria-label="插件分类筛选"></div>
+      </div>
+    </div>
 
-  <nav class="pager" id="pager"></nav>
+    <div class="resultbar">
+      <div class="result-left">
+        <span id="result-count">正在加载全量插件索引…</span>
+        <span class="loading-pill" id="loading-pill">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>同步全量数据中</span>
+        </span>
+      </div>
+      <div class="active-filters" id="active-filters"></div>
+    </div>
+
+    <section class="grid" id="grid">{{STATIC_CARDS}}</section>
+
+    <nav class="pager" id="pager" aria-label="分页导航"></nav>
+  </section>
 </main>
 
-<footer class="wrap foot">
-  <span>聚合源:</span><span id="foot-sources"></span>
-  <p class="warn">⚠️ 安装第三方插件即在本机以你的权限执行第三方代码,安装前请自行审阅源码。</p>
+<footer class="site-footer">
+  <div class="wrap footer-inner">
+    <div class="footer-top">
+      <div class="footer-brand">
+        <div class="footer-logo-row">
+          <span class="logo-wrap logo-wrap-sm"><img class="logo" src="logo.png" alt="DeepSeek"></span>
+          <strong>DSH 插件聚合站</strong>
+        </div>
+        <p class="footer-desc">通过 GitHub Actions 每小时自动汇聚全网 DeepSeek Harness 生态数据，经去重与自动分类后由 EdgeOne 边缘节点分发。</p>
+        <div class="footer-links">
+          <a href="https://github.com/helloHupc/dsh-plugin-hub" target="_blank" rel="noopener">GitHub 源码</a>
+          <a href="https://github.com/deepseek-ai/deepseek-harness" target="_blank" rel="noopener">DeepSeek Harness</a>
+          <a href="https://linux.do" target="_blank" rel="noopener">Linux.do 社区</a>
+        </div>
+      </div>
+      <div class="footer-sources">
+        <div class="footer-sources-title">实时聚合数据源</div>
+        <div class="source-list" id="foot-sources"></div>
+      </div>
+    </div>
+
+    <div class="security-banner">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      <p><strong>安全提示：</strong>安装第三方插件即以你的权限在本机执行第三方代码。本聚合站仅做索引与分类，不做代码安全审计；安装前请务必审阅源码，陌生插件建议在无密钥隔离环境中试用。</p>
+    </div>
+  </div>
 </footer>
+
+<div class="modal-backdrop" id="detail-modal" hidden>
+  <div class="modal-sheet" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <div class="modal-owner" id="modal-owner"></div>
+        <h3 class="modal-title" id="modal-title"></h3>
+      </div>
+      <button type="button" class="icon-btn modal-close" id="modal-close" aria-label="关闭详情">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<button type="button" class="back-top" id="back-top" aria-label="返回顶部" title="返回顶部">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+</button>
 
 <script src="app.js"></script>
 <script>addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURIComponent(location.pathname))}catch(e){}});</script>
