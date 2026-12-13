@@ -1,16 +1,52 @@
-// 埋点接口:GET/POST /api/t?p=/path
-// 记录:每日 PV / UV(IP 哈希,24h 去重)、来源域名 Top、页面 Top、国家 Top
+// 埋点接口:GET/POST /api/t?p=/path&r=document.referrer
+// 记录:每日 PV / UV(IP 哈希,24h 去重)、外部来源域名 Top、页面路径 Top、国家/地区 Top
 // 数据存 KV(变量名 my_kv,控制台绑定)。KV 未绑定时静默失败,不影响主站。
+
+const SELF_HOSTS = new Set([
+  "dsh-plugin-hub.cn",
+  "www.dsh-plugin-hub.cn",
+  "dsh-plugin-hub.hupc.site",
+]);
+
+function isSelfHost(host, reqHost) {
+  if (!host) return false;
+  if (host === reqHost || SELF_HOSTS.has(host)) return true;
+  if (host.endsWith(".edgeone.cool") || host.endsWith(".edgeone.run")) return true;
+  return false;
+}
+
 export async function onRequest(context) {
   try {
-    const { request, env, waitUntil } = context;
+    const { request, waitUntil } = context;
     const url = new URL(request.url);
     const p = (url.searchParams.get("p") || "/").slice(0, 120);
-    const ref = request.headers.get("referer") || "";
+    const reqHost = url.hostname.toLowerCase();
+
+    // 优先使用前端显式上报的 document.referrer(?r=...)，避免被 sendBeacon 自身的 HTTP Referer 覆盖成站内域名
     let refHost = "";
-    try {
-      refHost = new URL(ref).hostname.slice(0, 80);
-    } catch (e) {}
+    const hasRefParam = url.searchParams.has("r");
+    if (hasRefParam) {
+      const r = (url.searchParams.get("r") || "").trim();
+      if (!r) {
+        refHost = "(direct)";
+      } else {
+        try {
+          const h = new URL(r).hostname.toLowerCase().slice(0, 80);
+          if (h && !isSelfHost(h, reqHost)) {
+            refHost = h;
+          }
+        } catch (e) {}
+      }
+    } else {
+      const ref = request.headers.get("referer") || "";
+      try {
+        const h = new URL(ref).hostname.toLowerCase().slice(0, 80);
+        if (h && !isSelfHost(h, reqHost)) {
+          refHost = h;
+        }
+      } catch (e) {}
+    }
+
     const ua = (request.headers.get("user-agent") || "").slice(0, 200);
     const ip =
       (request.eo && request.eo.clientIp) ||
@@ -38,7 +74,7 @@ async function record({ p, refHost, geo, ip, ua }) {
     const day = now.toISOString().slice(0, 10);
     const key = "stats:" + day;
 
-    // IP 哈希(24h 窗口去重 → UV)
+    // IP + UA 哈希(24h 窗口去重 → UV)
     let h = 0;
     const s = ip + "|" + ua;
     for (let i = 0; i < s.length; i++) {

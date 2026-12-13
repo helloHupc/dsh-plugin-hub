@@ -211,6 +211,11 @@
       </div>
     </div>
 
+    <div class="footer-cats">
+      <div class="footer-sources-title">插件分类直达</div>
+      <div class="footer-cat-links">{{STATIC_CAT_LINKS}}</div>
+    </div>
+
     <div class="security-banner">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
       <p><strong>安全提示：</strong>安装第三方插件即以你的权限在本机执行第三方代码。本聚合站仅做索引与分类，不做代码安全审计；安装前请务必审阅源码，陌生插件建议在无密钥隔离环境中试用。</p>
@@ -240,6 +245,6 @@
 </button>
 
 <script src="app.js"></script>
-<script>addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURIComponent(location.pathname))}catch(e){}});</script>
+<script>addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURIComponent(location.pathname)+"&r="+encodeURIComponent(document.referrer||""))}catch(e){}});</script>
 </body>
 </html>

@@ -140,6 +140,27 @@ async function copyText(text, btn) {
   }
 }
 
+// ---- 读取 URL 初始筛选参数 (?cat=xxx&q=xxx) ----
+function applyInitialUrlParams() {
+  try {
+    const sp = new URLSearchParams(location.search);
+    const cat = (sp.get("cat") || "").trim();
+    if (cat) {
+      for (const c of cat.split(",")) {
+        const clean = c.trim();
+        if (clean) state.cats.add(clean);
+      }
+    }
+    const q = (sp.get("q") || "").trim();
+    if (q) {
+      state.query = q;
+      $("search").value = q;
+      $("search-clear").hidden = false;
+    }
+  } catch (e) { /* ignore */ }
+}
+applyInitialUrlParams();
+
 // ---- 初始化加载（支持分片并发加载 + 首片优先交互 + 旧版单文件回退） ----
 async function fetchJsonWithRetry(url, retries = 1) {
   let lastErr = null;
