@@ -140,7 +140,8 @@ def load_partners():
 def render_infra_strip(partners):
     if not partners.get("enabled") or not partners.get("items"):
         return ""
-    note = partners.get("note") or ""
+    note = (partners.get("note") or "").strip()
+    note_html = f'<span class="infra-note">{esc(note)}</span>' if note else ""
     cards = []
     for it in partners["items"]:
         accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
@@ -163,7 +164,7 @@ def render_infra_strip(partners):
         '<div class="infra-head">'
         '<div class="infra-head-left">'
         '<span class="infra-label">云端部署与加速推荐</span>'
-        f'<span class="infra-note">{esc(note)}</span>'
+        f'{note_html}'
         '</div>'
         '<button type="button" class="infra-close" data-infra-close="1" title="本次会话收起" aria-label="收起推荐">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
@@ -177,7 +178,8 @@ def render_infra_strip(partners):
 def render_infra_sidebar(partners):
     if not partners.get("enabled") or not partners.get("items"):
         return ""
-    note = partners.get("note") or ""
+    note = (partners.get("note") or "").strip()
+    note_suffix = f' · <span style="font-weight:400;color:var(--muted)">{esc(note)}</span>' if note else ""
     cards = []
     for it in partners["items"]:
         accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
@@ -195,7 +197,7 @@ def render_infra_sidebar(partners):
         )
     return (
         '<div class="infra-sidebar">'
-        f'<div class="modal-block-title" style="margin-bottom:0">云端托管与加速推荐 · <span style="font-weight:400;color:var(--muted)">{esc(note)}</span></div>'
+        f'<div class="modal-block-title" style="margin-bottom:0">云端托管与加速推荐{note_suffix}</div>'
         f'{"".join(cards)}'
         '</div>'
     )
