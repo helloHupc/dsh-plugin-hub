@@ -109,14 +109,13 @@ SUBPAGE_SCRIPT = """<script>
     const tr=e.target.closest('a[data-track]');
     if(tr){try{navigator.sendBeacon('/api/t?p='+encodeURIComponent(tr.dataset.track)+'&r='+encodeURIComponent(location.href));}catch(err){}}
     const cl=e.target.closest('[data-infra-close]');
-    if(cl){const st=document.getElementById('infra-strip');if(st)st.hidden=true;try{sessionStorage.setItem('dsh-infra-closed','1');}catch(err){}return;}
+    if(cl){const st=document.getElementById('infra-strip');if(st)st.hidden=true;return;}
     const c=e.target.closest('[data-copy]');
     if(!c)return;
     const text=c.dataset.copy;
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('已复制：'+text)).catch(()=>toast('请手动复制'));}
     else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制：'+text);}catch(err){}ta.remove();}
   });
-  try{if(sessionStorage.getItem('dsh-infra-closed')==='1'){const st=document.getElementById('infra-strip');if(st)st.hidden=true;}}catch(err){}
 })();
 addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURIComponent(location.pathname)+"&r="+encodeURIComponent(document.referrer||""))}catch(e){}});
 </script>"""
@@ -166,7 +165,7 @@ def render_infra_strip(partners):
         '<span class="infra-label">云端部署与加速推荐</span>'
         f'{note_html}'
         '</div>'
-        '<button type="button" class="infra-close" data-infra-close="1" title="本次会话收起" aria-label="收起推荐">'
+        '<button type="button" class="infra-close" data-infra-close="1" title="暂时收起" aria-label="暂时收起">'
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
         '</button>'
         '</div>'
