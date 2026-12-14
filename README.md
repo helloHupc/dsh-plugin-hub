@@ -55,6 +55,13 @@ GitHub Actions `refresh-data` workflow:
 
 - [Linux.do](https://linux.do) — **学AI，上L站**
 
+## 基础设施与支持
+
+本站静态分发与边缘统计运行于腾讯云 EdgeOne。如需免备案海外节点 24h 运行 DSH 插件、MCP Server 或 AI Bot，欢迎通过以下推广链接了解腾讯云国际站方案（含推广返佣，用于覆盖本项目域名与维护成本）：
+
+- **[腾讯云国际站 · Lighthouse 轻量云 / CVM / 数据库限时特惠](https://www.tencentcloud.com/act/pro/cps?intl_cps_key=073ea99cc0e2374f1e138404469c95e3)** — 低至 $1.68/月起，免备案海外节点
+- **[腾讯云国际站 · EdgeOne 边缘安全加速](https://www.tencentcloud.com/act/pro/edgeone_anniversary?from=30722&intl_cps_key=073ea99cc0e2374f1e138404469c95e3)** — 全球加速覆盖中国大陆，平台级 DDoS 防护与基础 WAF，不限流量安心用
+
 ## 安全提示
 
 ⚠️ 安装第三方插件 = 以你的权限在本机运行第三方代码。本聚合站只做索引与分类,**不做安全审查**;

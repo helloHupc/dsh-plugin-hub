@@ -74,16 +74,20 @@ async function record({ p, refHost, geo, ip, ua }) {
     const day = now.toISOString().slice(0, 10);
     const key = "stats:" + day;
 
-    // IP + UA 哈希(24h 窗口去重 → UV)
-    let h = 0;
-    const s = ip + "|" + ua;
-    for (let i = 0; i < s.length; i++) {
-      h = (h * 31 + s.charCodeAt(i)) | 0;
-    }
-    const hkey = "uv:" + day + ":" + (h >>> 0).toString(36);
-    const seen = (await my_kv.get(hkey)) !== null;
-    if (!seen) {
-      await my_kv.put(hkey, "1");
+    const isOutbound = p.startsWith("/out/");
+    let seen = true;
+    if (!isOutbound) {
+      // IP + UA 哈希(24h 窗口去重 → UV)
+      let h = 0;
+      const s = ip + "|" + ua;
+      for (let i = 0; i < s.length; i++) {
+        h = (h * 31 + s.charCodeAt(i)) | 0;
+      }
+      const hkey = "uv:" + day + ":" + (h >>> 0).toString(36);
+      seen = (await my_kv.get(hkey)) !== null;
+      if (!seen) {
+        await my_kv.put(hkey, "1");
+      }
     }
 
     // 读当日聚合 JSON,更新后写回
@@ -93,18 +97,20 @@ async function record({ p, refHost, geo, ip, ua }) {
     } catch (e) {
       st = {};
     }
-    st.pv = (st.pv || 0) + 1;
-    if (!seen) st.uv = (st.uv || 0) + 1;
     st.refs = st.refs || {};
     st.pgs = st.pgs || {};
     st.geos = st.geos || {};
-    if (refHost && Object.keys(st.refs).length < 200) {
-      st.refs[refHost] = (st.refs[refHost] || 0) + 1;
+    if (!isOutbound) {
+      st.pv = (st.pv || 0) + 1;
+      if (!seen) st.uv = (st.uv || 0) + 1;
+      if (refHost && Object.keys(st.refs).length < 200) {
+        st.refs[refHost] = (st.refs[refHost] || 0) + 1;
+      }
+      st.geos[geo] = (st.geos[geo] || 0) + 1;
     }
     if (p && Object.keys(st.pgs).length < 300) {
       st.pgs[p] = (st.pgs[p] || 0) + 1;
     }
-    st.geos[geo] = (st.geos[geo] || 0) + 1;
     await my_kv.put(key, JSON.stringify(st));
   } catch (e) {
     // 埋点失败静默

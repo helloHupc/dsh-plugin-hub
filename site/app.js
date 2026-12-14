@@ -1060,4 +1060,28 @@ backTop.addEventListener("click", () => {
   window.scrollTo({ top: 0, behavior: "smooth" });
 });
 
+// 生态推荐位：会话级收起 + 轻量外链点击统计（不计入页面 PV）
+(function initInfraStrip() {
+  const strip = $("infra-strip");
+  if (strip) {
+    try {
+      if (sessionStorage.getItem("dsh-infra-closed") === "1") strip.hidden = true;
+    } catch (e) { /* ignore */ }
+    const closeBtn = strip.querySelector("[data-infra-close]");
+    if (closeBtn) {
+      closeBtn.addEventListener("click", () => {
+        strip.hidden = true;
+        try { sessionStorage.setItem("dsh-infra-closed", "1"); } catch (e) { /* ignore */ }
+      });
+    }
+  }
+  document.addEventListener("click", (e) => {
+    const a = e.target.closest("a[data-track]");
+    if (!a) return;
+    try {
+      navigator.sendBeacon("/api/t?p=" + encodeURIComponent(a.dataset.track) + "&r=" + encodeURIComponent(location.href));
+    } catch (err) { /* ignore */ }
+  });
+})();
+
 init();

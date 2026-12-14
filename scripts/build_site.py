@@ -26,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 SITE_DIR = os.path.join(ROOT, "site")
 DATA_FILE = os.path.join(ROOT, "data", "plugins.json")
+PARTNERS_FILE = os.path.join(HERE, "partners.json")
 TEMPLATE = os.path.join(SITE_DIR, "index.template.html")
 
 TOP_HOME = 100     # 首页静态嵌入的插件数
@@ -105,15 +106,99 @@ SUBPAGE_SCRIPT = """<script>
   let tt=null;
   function toast(msg){const el=document.getElementById('toast');if(!el)return;el.textContent=msg;el.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>el.classList.remove('show'),2000);}
   document.addEventListener('click',(e)=>{
+    const tr=e.target.closest('a[data-track]');
+    if(tr){try{navigator.sendBeacon('/api/t?p='+encodeURIComponent(tr.dataset.track)+'&r='+encodeURIComponent(location.href));}catch(err){}}
+    const cl=e.target.closest('[data-infra-close]');
+    if(cl){const st=document.getElementById('infra-strip');if(st)st.hidden=true;try{sessionStorage.setItem('dsh-infra-closed','1');}catch(err){}return;}
     const c=e.target.closest('[data-copy]');
     if(!c)return;
     const text=c.dataset.copy;
     if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(()=>toast('已复制：'+text)).catch(()=>toast('请手动复制'));}
     else{const ta=document.createElement('textarea');ta.value=text;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');toast('已复制：'+text);}catch(err){}ta.remove();}
   });
+  try{if(sessionStorage.getItem('dsh-infra-closed')==='1'){const st=document.getElementById('infra-strip');if(st)st.hidden=true;}}catch(err){}
 })();
 addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURIComponent(location.pathname)+"&r="+encodeURIComponent(document.referrer||""))}catch(e){}});
 </script>"""
+
+INFRA_ICONS = {
+    "server": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>',
+    "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+}
+
+
+def load_partners():
+    if not os.path.exists(PARTNERS_FILE):
+        return {"enabled": False, "items": []}
+    with open(PARTNERS_FILE, encoding="utf-8") as f:
+        cfg = json.load(f)
+    if not cfg.get("enabled") or not cfg.get("items"):
+        return {"enabled": False, "items": []}
+    return cfg
+
+
+def render_infra_strip(partners):
+    if not partners.get("enabled") or not partners.get("items"):
+        return ""
+    note = partners.get("note") or ""
+    cards = []
+    for it in partners["items"]:
+        accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
+        icon_svg = INFRA_ICONS.get(it.get("icon"), INFRA_ICONS["server"])
+        track_attr = f' data-track="{esc(it["track"])}"' if it.get("track") else ""
+        cards.append(
+            f'<a class="infra-card{accent_cls}" href="{esc(it["url"])}" target="_blank" rel="noopener sponsored"{track_attr}>'
+            f'<span class="infra-icon">{icon_svg}</span>'
+            f'<div class="infra-body">'
+            f'<div class="infra-top-line"><span class="infra-badge">{esc(it.get("badge", "推荐"))}</span>'
+            f'<span class="infra-brand">{esc(it.get("brand", ""))}</span></div>'
+            f'<div class="infra-title">{esc(it["title"])}</div>'
+            f'<p class="infra-desc">{esc(it.get("desc", ""))}</p>'
+            f'</div>'
+            f'<span class="infra-cta">{esc(it.get("cta", "查看详情"))} ↗</span>'
+            f'</a>'
+        )
+    return (
+        '<section class="infra-strip" id="infra-strip" aria-label="云服务与加速推荐">'
+        '<div class="infra-head">'
+        '<div class="infra-head-left">'
+        '<span class="infra-label">云端部署与加速推荐</span>'
+        f'<span class="infra-note">{esc(note)}</span>'
+        '</div>'
+        '<button type="button" class="infra-close" data-infra-close="1" title="本次会话收起" aria-label="收起推荐">'
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>'
+        '</button>'
+        '</div>'
+        f'<div class="infra-grid">{"".join(cards)}</div>'
+        '</section>'
+    )
+
+
+def render_infra_sidebar(partners):
+    if not partners.get("enabled") or not partners.get("items"):
+        return ""
+    note = partners.get("note") or ""
+    cards = []
+    for it in partners["items"]:
+        accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
+        track_attr = f' data-track="{esc(it["track"])}"' if it.get("track") else ""
+        cards.append(
+            f'<a class="infra-card{accent_cls}" href="{esc(it["url"])}" target="_blank" rel="noopener sponsored"{track_attr}>'
+            f'<div class="infra-sidebar-head">'
+            f'<div class="infra-top-line" style="margin-bottom:0"><span class="infra-badge">{esc(it.get("badge", "推荐"))}</span>'
+            f'<span class="infra-brand">{esc(it.get("brand", ""))}</span></div>'
+            f'<span class="infra-cta">{esc(it.get("cta", "查看"))} ↗</span>'
+            f'</div>'
+            f'<div class="infra-title">{esc(it["title"])}</div>'
+            f'<p class="infra-desc">{esc(it.get("desc", ""))}</p>'
+            f'</a>'
+        )
+    return (
+        '<div class="infra-sidebar">'
+        f'<div class="modal-block-title" style="margin-bottom:0">云端托管与加速推荐 · <span style="font-weight:400;color:var(--muted)">{esc(note)}</span></div>'
+        f'{"".join(cards)}'
+        '</div>'
+    )
 
 
 def esc(s):
@@ -331,7 +416,7 @@ def subpage_shell(*, title, desc, keywords, canonical, url, root_prefix, jsonld,
 """
 
 
-def build_category_pages(all_plugins, cat_order, cat_counts, detail_set, url, updated_short, date_only):
+def build_category_pages(all_plugins, cat_order, cat_counts, detail_set, url, updated_short, date_only, infra_strip_html):
     cat_root = os.path.join(SITE_DIR, "cat")
     if os.path.exists(cat_root):
         shutil.rmtree(cat_root)
@@ -418,6 +503,7 @@ def build_category_pages(all_plugins, cat_order, cat_counts, detail_set, url, up
   </div>
 </header>
 <nav class="cat-nav-strip" aria-label="切换其他分类">{nav_strip}</nav>
+{infra_strip_html}
 <section class="grid">{cards_html}</section>
 """
 
@@ -435,7 +521,7 @@ def build_category_pages(all_plugins, cat_order, cat_counts, detail_set, url, up
     return sitemap_entries
 
 
-def build_plugin_detail_pages(top_plugins, by_cat_detail, detail_set, url, updated_short, date_only):
+def build_plugin_detail_pages(top_plugins, by_cat_detail, detail_set, url, updated_short, date_only, infra_sidebar_html):
     p_root = os.path.join(SITE_DIR, "p")
     if os.path.exists(p_root):
         shutil.rmtree(p_root)
@@ -614,6 +700,7 @@ def build_plugin_detail_pages(top_plugins, by_cat_detail, detail_set, url, updat
       <div class="source-list">{srcs_html}</div>
     </div>
     <div style="font-size:12px;color:var(--muted)">仓库创建：{esc(created_date)} · 最近活跃：{esc(pushed_date)}</div>
+    {infra_sidebar_html}
   </aside>
 </section>
 
@@ -670,14 +757,18 @@ def build(data, url):
         if p["id"] in detail_set:
             by_cat_detail.setdefault(p.get("category") or "uncategorized", []).append(p)
 
+    partners = load_partners()
+    infra_strip_html = render_infra_strip(partners)
+    infra_sidebar_html = render_infra_sidebar(partners)
+
     # 1. 生成 16 个分类静态页
     cat_sitemap = build_category_pages(
-        all_plugins, cat_order, cat_counts, detail_set, url, updated_short, date_only
+        all_plugins, cat_order, cat_counts, detail_set, url, updated_short, date_only, infra_strip_html
     )
 
     # 2. 生成 Top 300 热门插件静态详情页
     detail_sitemap, detail_built = build_plugin_detail_pages(
-        top_detail, by_cat_detail, detail_set, url, updated_short, date_only
+        top_detail, by_cat_detail, detail_set, url, updated_short, date_only, infra_sidebar_html
     )
 
     # 3. 生成首页 index.html
@@ -742,6 +833,7 @@ def build(data, url):
         .replace("{{STATIC_SPOTLIGHT}}", spot_cards)
         .replace("{{STATIC_CARDS}}", cards)
         .replace("{{STATIC_CAT_LINKS}}", cat_links)
+        .replace("{{STATIC_PARTNERS}}", infra_strip_html)
     )
     with open(os.path.join(SITE_DIR, "index.html"), "w", encoding="utf-8") as f:
         f.write(out)
