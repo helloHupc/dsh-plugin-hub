@@ -46,7 +46,7 @@
         <span class="pulse-dot" aria-hidden="true"></span>
         <span id="nav-updated">12-16 09:18 UTC</span>
       </span>
-      <button id="dsh-index-btn" class="nav-dsh-btn" type="button" data-copy-index="https://dsh-plugin-hub.cn/index.json" title="复制 DSH 发现页索引源地址（插件 → 发现 → 添加索引源）">
+      <button id="dsh-index-btn" class="nav-dsh-btn" type="button" data-open-dsh-guide="1" title="查看如何在 DeepSeek Harness 发现页订阅本插件索引">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         <span>接入 DSH 发现页</span>
       </button>
@@ -86,6 +86,18 @@
           <button type="button" class="hot-tag" data-q="theme">theme</button>
           <button type="button" class="hot-tag" data-q="tts">tts</button>
           <button type="button" class="hot-tag" data-q="terminal">terminal</button>
+        </div>
+
+        <div class="dsh-feed-card" aria-label="在 DeepSeek Harness 客户端中订阅本索引">
+          <div class="dsh-feed-head">
+            <span class="dsh-feed-badge">DSH 发现页索引源</span>
+            <span class="dsh-feed-tip">在客户端「插件 → 发现」内直接检索并一键安装</span>
+          </div>
+          <div class="dsh-feed-row">
+            <code class="dsh-feed-url" title="https://dsh-plugin-hub.cn/index.json">https://dsh-plugin-hub.cn/index.json</code>
+            <button type="button" class="dsh-feed-copy" data-copy-feed="https://dsh-plugin-hub.cn/index.json">复制索引地址</button>
+            <button type="button" class="dsh-feed-help" data-open-dsh-guide="1">接入指南</button>
+          </div>
         </div>
       </div>
     </div>
@@ -141,7 +153,7 @@
     <div class="spotlight-grid" id="spotlight-grid"><article class="spot-card"><div class="spot-top"><span class="badge official">官方</span><span class="cat cat-dev">开发与运行时</span><span class="star">★ 295.8k</span></div><a class="spot-name" href="p/deepseek-ai/deepseek-harness/"><span class="owner-slug">deepseek-ai/</span>deepseek-harness</a><p class="spot-desc">Bridge plugin: runs an existing Claude Code hooks.json on the harness interception seams (comman</p></article><article class="spot-card"><div class="spot-top"><span class="spot-rank">#2</span><span class="cat cat-model">模型与接入</span><span class="star">★ 501.1k</span></div><a class="spot-name" href="p/morluto/rea/"><span class="owner-slug">morluto/</span>rea</a><p class="spot-desc">Reverse engineer anything, Reimagine everything. RE anything from app behavior down to native bi</p></article><article class="spot-card"><div class="spot-top"><span class="spot-rank">#3</span><span class="cat cat-notify">通知与集成</span><span class="star">★ 396.3k</span></div><a class="spot-name" href="p/openclaw/openclaw/"><span class="owner-slug">openclaw/</span>openclaw</a><p class="spot-desc">Multi-channel AI gateway with extensible messaging integrations</p></article><article class="spot-card"><div class="spot-top"><span class="spot-rank">#4</span><span class="cat cat-model">模型与接入</span><span class="star">★ 323.6k</span></div><a class="spot-name" href="p/affaan-m/ecc/"><span class="owner-slug">affaan-m/</span>ecc</a><p class="spot-desc">Harness-native agent operating system for Codex, OpenCode, Cursor, Gemini, Claude Code, and term</p></article></div>
   </section>
 
-  <section class="infra-strip" id="infra-strip" aria-label="云服务与加速推荐"><div class="infra-head"><div class="infra-head-left"><span class="infra-label">云端部署与加速推荐</span></div><button type="button" class="infra-close" data-infra-close="1" title="暂时收起" aria-label="暂时收起"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="infra-grid"><a class="infra-card" href="https://www.tencentcloud.com/act/pro/cps?intl_cps_key=073ea99cc0e2374f1e138404469c95e3" target="_blank" rel="noopener sponsored" data-track="/out/tc-intl-lighthouse"><span class="infra-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></span><div class="infra-body"><div class="infra-top-line"><span class="infra-badge">生态推荐</span><span class="infra-brand">腾讯云国际站</span></div><div class="infra-title">Lighthouse 轻量云低至 $1.68/月起</div><p class="infra-desc">免备案海外节点，适用 24h 托管 DSH 插件、MCP Server、AI Bot 及 CVM / 数据库限时特惠。</p></div><span class="infra-cta">查看特惠 ↗</span></a><a class="infra-card infra-card-mint" href="https://www.tencentcloud.com/act/pro/edgeone_anniversary?from=30722&amp;intl_cps_key=073ea99cc0e2374f1e138404469c95e3" target="_blank" rel="noopener sponsored" data-track="/out/tc-intl-edgeone"><span class="infra-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></span><div class="infra-body"><div class="infra-top-line"><span class="infra-badge">本站同款</span><span class="infra-brand">腾讯云国际站</span></div><div class="infra-title">EdgeOne 边缘安全加速 · 不限流量</div><p class="infra-desc">全球加速覆盖中国大陆，内置平台级 DDoS 防护与基础 WAF，本站同款边缘加速方案。</p></div><span class="infra-cta">了解详情 ↗</span></a></div></section>
+  <section class="infra-strip" id="infra-strip" aria-label="云服务与加速推荐"><div class="infra-head"><div class="infra-head-left"><span class="infra-label">生态与云服务推荐</span></div><button type="button" class="infra-close" data-infra-close="1" title="暂时收起" aria-label="暂时收起"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button></div><div class="infra-grid"><a class="infra-card" href="https://cloud.tencent.com/act/cps/redirect?redirect=5333&amp;cps_key=073ea99cc0e2374f1e138404469c95e3&amp;from=console" target="_blank" rel="noopener sponsored" data-track="/out/tc-cn-lighthouse"><span class="infra-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg></span><div class="infra-body"><div class="infra-top-line"><span class="infra-badge">生态推荐</span><span class="infra-brand">腾讯云</span></div><div class="infra-title">Lighthouse 轻量应用服务器 · 助力业务出海</div><p class="infra-desc">国内账号微信/支付宝直购海外与亚太节点，适合 24h 托管 DSH 插件、MCP Server 与跨境业务部署。</p></div><span class="infra-cta">查看特惠 ↗</span></a><a class="infra-card infra-card-mint" href="https://cloud.tencent.com/act/cps/redirect?redirect=6871&amp;cps_key=073ea99cc0e2374f1e138404469c95e3&amp;from=console" target="_blank" rel="noopener sponsored" data-track="/out/tc-cn-workbuddy"><span class="infra-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg></span><div class="infra-body"><div class="infra-top-line"><span class="infra-badge">AI 效率</span><span class="infra-brand">腾讯云</span></div><div class="infra-title">WorkBuddy 全场景 AI 办公工作台</div><p class="infra-desc">面向研发与团队的全场景 AI 协同办公工作台，团队旗舰版低至 198 元/月，开箱即用提升人效。</p></div><span class="infra-cta">立即了解 ↗</span></a></div></section>
 
   <section class="explorer-section" id="explorer">
     <div class="control-dock">
@@ -255,6 +267,59 @@
       </button>
     </div>
     <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dsh-guide-modal" hidden>
+  <div class="modal-sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <div class="modal-owner">DeepSeek Harness 客户端直连</div>
+        <h3 class="modal-title" id="guide-modal-title" style="font-family:var(--font-sans)">3 步接入 DSH「发现」插件索引</h3>
+      </div>
+      <button type="button" class="icon-btn modal-close" id="guide-modal-close" aria-label="关闭指南">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">将本站添加到 DeepSeek Harness 的「发现」索引源后，无需离开客户端，即可直接浏览、按 16 个分类筛选并一键安装 4,100+ 已核验版本的插件。</p>
+
+      <ol class="guide-steps">
+        <li class="guide-step">
+          <span class="guide-step-num">1</span>
+          <div class="guide-step-body">
+            <strong>开启「发现」标签页</strong>
+            <p>打开 DeepSeek Harness → 进入 <b>插件</b> → 在 <b>实验性插件</b> 下开启 <b>自定义插件索引</b> 开关，顶部即会出现 <b>发现</b> 标签页。</p>
+          </div>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">2</span>
+          <div class="guide-step-body">
+            <strong>添加本索引源</strong>
+            <p>切到 <b>发现</b> → 点击 <b>添加索引源</b>，粘贴下方任一地址后点击「添加」：</p>
+            <div class="guide-addr-group">
+              <div class="guide-addr-label">推荐 · JSON 索引地址（国内 EdgeOne 加速，加载最快）</div>
+              <div class="modal-cmd-row">
+                <code>https://dsh-plugin-hub.cn/index.json</code>
+                <button type="button" class="copy-btn" data-copy-feed="https://dsh-plugin-hub.cn/index.json">复制</button>
+              </div>
+              <div class="guide-addr-label" style="margin-top:8px">备用 · Git 仓库地址（无需填写索引文件路径）</div>
+              <div class="modal-cmd-row">
+                <code>https://github.com/helloHupc/dsh-plugin-hub</code>
+                <button type="button" class="copy-btn" data-copy-feed="https://github.com/helloHupc/dsh-plugin-hub">复制</button>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">3</span>
+          <div class="guide-step-body">
+            <strong>搜索筛选并一键安装</strong>
+            <p>添加成功后，可在「发现」页按中文分类、标签（官方 / npm / Git / 近 7 天更新）和 Star 热度排序，选中任意插件确认即可安装。索引每 6 小时自动同步更新。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
   </div>
 </div>
 

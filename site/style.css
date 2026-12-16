@@ -543,6 +543,196 @@ a {
   color: var(--acc-bright);
 }
 
+/* Hero DSH Discover Index Subscription Card */
+.dsh-feed-card {
+  margin-top: 16px;
+  padding: 12px 14px;
+  border-radius: 13px;
+  background: linear-gradient(135deg, rgba(45, 212, 191, 0.09) 0%, rgba(56, 189, 248, 0.06) 100%), var(--card);
+  border: 1px solid var(--mint-border);
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.dsh-feed-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.dsh-feed-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--mint-soft);
+  border: 1px solid var(--mint-border);
+  color: var(--mint);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.dsh-feed-tip {
+  font-size: 12.5px;
+  color: var(--fg-soft);
+}
+
+.dsh-feed-guide-link {
+  margin-left: auto;
+  border: none;
+  background: transparent;
+  color: var(--acc-bright);
+  font-size: 12px;
+  font-weight: 600;
+  padding: 0;
+  cursor: pointer;
+}
+
+.dsh-feed-guide-link:hover {
+  text-decoration: underline;
+}
+
+.dsh-feed-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.dsh-feed-url {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  color: var(--mint);
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  padding: 6px 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dsh-feed-copy {
+  flex: none;
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: none;
+  background: var(--mint);
+  color: #06211e;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: filter 0.15s;
+}
+
+.dsh-feed-copy:hover {
+  filter: brightness(1.08);
+}
+
+[data-theme="light"] .dsh-feed-copy,
+[data-theme="light"] .nav-dsh-btn:hover,
+[data-theme="light"] .infra-card-mint:hover .infra-cta {
+  color: #ffffff;
+}
+
+.dsh-feed-help {
+  flex: none;
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 8px;
+  border: 1px solid var(--line-strong);
+  background: var(--control);
+  color: var(--fg);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color 0.15s, color 0.15s;
+}
+
+.dsh-feed-help:hover {
+  border-color: var(--acc-border);
+  color: var(--acc-bright);
+}
+
+/* DSH Guide Modal Steps */
+.guide-steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.guide-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 13px 14px;
+  border-radius: 12px;
+  background: var(--control);
+  border: 1px solid var(--line);
+}
+
+.guide-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--acc-soft);
+  border: 1px solid var(--acc-border);
+  color: var(--acc-bright);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  margin-top: 1px;
+}
+
+.guide-step-body {
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.guide-step-body strong {
+  display: block;
+  font-size: 14px;
+  color: var(--fg);
+  margin-bottom: 4px;
+}
+
+.guide-step-body p {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.65;
+  color: var(--dim);
+}
+
+.guide-step-body b {
+  color: var(--fg-soft);
+  font-weight: 600;
+}
+
+.guide-addr-group {
+  margin-top: 10px;
+}
+
+.guide-addr-label {
+  font-size: 11.5px;
+  color: var(--dim);
+  margin-bottom: 5px;
+}
+
 /* Telemetry Card (Hero Right) */
 .telemetry-card {
   position: relative;
@@ -2267,6 +2457,15 @@ a {
   }
   .infra-sidebar .infra-cta {
     margin-left: 0;
+  }
+  .dsh-feed-row {
+    flex-wrap: wrap;
+  }
+  .dsh-feed-url {
+    flex: 1 1 100%;
+  }
+  .dsh-feed-guide-link {
+    display: none;
   }
 }
 

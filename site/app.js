@@ -837,7 +837,25 @@ function openModal(p) {
 
 function closeModal() {
   $("detail-modal").hidden = true;
-  document.body.style.overflow = "";
+  if (!$("dsh-guide-modal") || $("dsh-guide-modal").hidden) {
+    document.body.style.overflow = "";
+  }
+}
+
+function openGuideModal() {
+  const m = $("dsh-guide-modal");
+  if (!m) return;
+  m.hidden = false;
+  document.body.style.overflow = "hidden";
+}
+
+function closeGuideModal() {
+  const m = $("dsh-guide-modal");
+  if (!m) return;
+  m.hidden = true;
+  if ($("detail-modal").hidden) {
+    document.body.style.overflow = "";
+  }
 }
 
 // ---- 工具函数 ----
@@ -1034,7 +1052,9 @@ $("detail-modal").addEventListener("click", (e) => {
 // 键盘快捷键：/ 聚焦搜索，Esc 关闭弹窗或清空焦点
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
-    if (!$("detail-modal").hidden) {
+    if ($("dsh-guide-modal") && !$("dsh-guide-modal").hidden) {
+      closeGuideModal();
+    } else if (!$("detail-modal").hidden) {
       closeModal();
     } else if (document.activeElement === searchInput) {
       searchInput.blur();
@@ -1071,15 +1091,27 @@ backTop.addEventListener("click", () => {
       });
     }
   }
-  const idxBtn = $("dsh-index-btn");
-  if (idxBtn) {
-    idxBtn.addEventListener("click", () => {
-      const url = idxBtn.dataset.copyIndex || "https://dsh-plugin-hub.cn/index.json";
-      copyText(url);
-      showToast("已复制索引地址！可在 DSH「插件 → 发现 → 添加索引源」中粘贴");
+  const guideClose = $("guide-modal-close");
+  if (guideClose) guideClose.addEventListener("click", closeGuideModal);
+  const guideModal = $("dsh-guide-modal");
+  if (guideModal) {
+    guideModal.addEventListener("click", (e) => {
+      if (e.target === guideModal) closeGuideModal();
     });
   }
   document.addEventListener("click", (e) => {
+    const openGuide = e.target.closest("[data-open-dsh-guide]");
+    if (openGuide) {
+      openGuideModal();
+      return;
+    }
+    const feedCopy = e.target.closest("[data-copy-feed]");
+    if (feedCopy) {
+      const url = feedCopy.dataset.copyFeed || "https://dsh-plugin-hub.cn/index.json";
+      copyText(url, feedCopy);
+      showToast("已复制索引地址，可在 DSH「插件 → 发现 → 添加索引源」粘贴");
+      return;
+    }
     const a = e.target.closest("a[data-track]");
     if (!a) return;
     try {

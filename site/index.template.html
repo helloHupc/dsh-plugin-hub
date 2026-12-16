@@ -32,7 +32,7 @@
         <span class="pulse-dot" aria-hidden="true"></span>
         <span id="nav-updated">{{STAT_UPDATED}}</span>
       </span>
-      <button id="dsh-index-btn" class="nav-dsh-btn" type="button" data-copy-index="https://dsh-plugin-hub.cn/index.json" title="复制 DSH 发现页索引源地址（插件 → 发现 → 添加索引源）">
+      <button id="dsh-index-btn" class="nav-dsh-btn" type="button" data-open-dsh-guide="1" title="查看如何在 DeepSeek Harness 发现页订阅本插件索引">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
         <span>接入 DSH 发现页</span>
       </button>
@@ -72,6 +72,18 @@
           <button type="button" class="hot-tag" data-q="theme">theme</button>
           <button type="button" class="hot-tag" data-q="tts">tts</button>
           <button type="button" class="hot-tag" data-q="terminal">terminal</button>
+        </div>
+
+        <div class="dsh-feed-card" aria-label="在 DeepSeek Harness 客户端中订阅本索引">
+          <div class="dsh-feed-head">
+            <span class="dsh-feed-badge">DSH 发现页索引源</span>
+            <span class="dsh-feed-tip">在客户端「插件 → 发现」内直接检索并一键安装</span>
+          </div>
+          <div class="dsh-feed-row">
+            <code class="dsh-feed-url" title="https://dsh-plugin-hub.cn/index.json">https://dsh-plugin-hub.cn/index.json</code>
+            <button type="button" class="dsh-feed-copy" data-copy-feed="https://dsh-plugin-hub.cn/index.json">复制索引地址</button>
+            <button type="button" class="dsh-feed-help" data-open-dsh-guide="1">接入指南</button>
+          </div>
         </div>
       </div>
     </div>
@@ -241,6 +253,59 @@
       </button>
     </div>
     <div class="modal-body" id="modal-body"></div>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="dsh-guide-modal" hidden>
+  <div class="modal-sheet guide-sheet" role="dialog" aria-modal="true" aria-labelledby="guide-modal-title">
+    <div class="modal-head">
+      <div class="modal-title-wrap">
+        <div class="modal-owner">DeepSeek Harness 客户端直连</div>
+        <h3 class="modal-title" id="guide-modal-title" style="font-family:var(--font-sans)">3 步接入 DSH「发现」插件索引</h3>
+      </div>
+      <button type="button" class="icon-btn modal-close" id="guide-modal-close" aria-label="关闭指南">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <p class="modal-desc">将本站添加到 DeepSeek Harness 的「发现」索引源后，无需离开客户端，即可直接浏览、按 16 个分类筛选并一键安装 4,100+ 已核验版本的插件。</p>
+
+      <ol class="guide-steps">
+        <li class="guide-step">
+          <span class="guide-step-num">1</span>
+          <div class="guide-step-body">
+            <strong>开启「发现」标签页</strong>
+            <p>打开 DeepSeek Harness → 进入 <b>插件</b> → 在 <b>实验性插件</b> 下开启 <b>自定义插件索引</b> 开关，顶部即会出现 <b>发现</b> 标签页。</p>
+          </div>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">2</span>
+          <div class="guide-step-body">
+            <strong>添加本索引源</strong>
+            <p>切到 <b>发现</b> → 点击 <b>添加索引源</b>，粘贴下方任一地址后点击「添加」：</p>
+            <div class="guide-addr-group">
+              <div class="guide-addr-label">推荐 · JSON 索引地址（国内 EdgeOne 加速，加载最快）</div>
+              <div class="modal-cmd-row">
+                <code>https://dsh-plugin-hub.cn/index.json</code>
+                <button type="button" class="copy-btn" data-copy-feed="https://dsh-plugin-hub.cn/index.json">复制</button>
+              </div>
+              <div class="guide-addr-label" style="margin-top:8px">备用 · Git 仓库地址（无需填写索引文件路径）</div>
+              <div class="modal-cmd-row">
+                <code>https://github.com/helloHupc/dsh-plugin-hub</code>
+                <button type="button" class="copy-btn" data-copy-feed="https://github.com/helloHupc/dsh-plugin-hub">复制</button>
+              </div>
+            </div>
+          </div>
+        </li>
+        <li class="guide-step">
+          <span class="guide-step-num">3</span>
+          <div class="guide-step-body">
+            <strong>搜索筛选并一键安装</strong>
+            <p>添加成功后，可在「发现」页按中文分类、标签（官方 / npm / Git / 近 7 天更新）和 Star 热度排序，选中任意插件确认即可安装。索引每 6 小时自动同步更新。</p>
+          </div>
+        </li>
+      </ol>
+    </div>
   </div>
 </div>
 

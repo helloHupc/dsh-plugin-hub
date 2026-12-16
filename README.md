@@ -64,10 +64,10 @@ GitHub Actions `refresh-data` workflow:
 
 ## 基础设施与支持
 
-本站静态分发与边缘统计运行于腾讯云 EdgeOne。如需免备案海外节点 24h 运行 DSH 插件、MCP Server 或 AI Bot，可参考以下腾讯云国际站方案：
+本站静态分发与边缘统计运行于腾讯云 EdgeOne。如需稳定的轻量云服务器或 AI 办公协同方案，可参考以下腾讯云产品活动：
 
-- **[腾讯云国际站 · Lighthouse 轻量云 / CVM / 数据库限时特惠](https://www.tencentcloud.com/act/pro/cps?intl_cps_key=073ea99cc0e2374f1e138404469c95e3)** — 低至 $1.68/月起，免备案海外节点
-- **[腾讯云国际站 · EdgeOne 边缘安全加速](https://www.tencentcloud.com/act/pro/edgeone_anniversary?from=30722&intl_cps_key=073ea99cc0e2374f1e138404469c95e3)** — 全球加速覆盖中国大陆，平台级 DDoS 防护与基础 WAF，不限流量安心用
+- **[腾讯云 · Lighthouse 轻量应用服务器助力业务出海](https://cloud.tencent.com/act/cps/redirect?redirect=5333&cps_key=073ea99cc0e2374f1e138404469c95e3&from=console)** — 适合 24h 托管 DSH 插件、MCP Server 与跨境业务部署
+- **[腾讯云 · WorkBuddy 全场景 AI 办公工作台](https://cloud.tencent.com/act/cps/redirect?redirect=6871&cps_key=073ea99cc0e2374f1e138404469c95e3&from=console)** — 团队旗舰版低至 198 元/月，全场景 AI 协同提效
 
 ## 安全提示
 

@@ -3,28 +3,28 @@
   "note": "",
   "items": [
     {
-      "id": "tc-intl-lighthouse",
+      "id": "tc-cn-lighthouse",
       "badge": "生态推荐",
-      "brand": "腾讯云国际站",
-      "title": "Lighthouse 轻量云低至 $1.68/月起",
-      "desc": "免备案海外节点，适用 24h 托管 DSH 插件、MCP Server、AI Bot 及 CVM / 数据库限时特惠。",
+      "brand": "腾讯云",
+      "title": "Lighthouse 轻量应用服务器 · 助力业务出海",
+      "desc": "国内账号微信/支付宝直购海外与亚太节点，适合 24h 托管 DSH 插件、MCP Server 与跨境业务部署。",
       "cta": "查看特惠",
-      "url": "https://www.tencentcloud.com/act/pro/cps?intl_cps_key=073ea99cc0e2374f1e138404469c95e3",
-      "track": "/out/tc-intl-lighthouse",
+      "url": "https://cloud.tencent.com/act/cps/redirect?redirect=5333&cps_key=073ea99cc0e2374f1e138404469c95e3&from=console",
+      "track": "/out/tc-cn-lighthouse",
       "accent": "blue",
       "icon": "server"
     },
     {
-      "id": "tc-intl-edgeone",
-      "badge": "本站同款",
-      "brand": "腾讯云国际站",
-      "title": "EdgeOne 边缘安全加速 · 不限流量",
-      "desc": "全球加速覆盖中国大陆，内置平台级 DDoS 防护与基础 WAF，本站同款边缘加速方案。",
-      "cta": "了解详情",
-      "url": "https://www.tencentcloud.com/act/pro/edgeone_anniversary?from=30722&intl_cps_key=073ea99cc0e2374f1e138404469c95e3",
-      "track": "/out/tc-intl-edgeone",
+      "id": "tc-cn-workbuddy",
+      "badge": "AI 效率",
+      "brand": "腾讯云",
+      "title": "WorkBuddy 全场景 AI 办公工作台",
+      "desc": "面向研发与团队的全场景 AI 协同办公工作台，团队旗舰版低至 198 元/月，开箱即用提升人效。",
+      "cta": "立即了解",
+      "url": "https://cloud.tencent.com/act/cps/redirect?redirect=6871&cps_key=073ea99cc0e2374f1e138404469c95e3&from=console",
+      "track": "/out/tc-cn-workbuddy",
       "accent": "mint",
-      "icon": "shield"
+      "icon": "sparkles"
     }
   ]
 }

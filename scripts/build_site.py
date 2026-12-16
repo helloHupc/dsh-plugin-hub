@@ -123,6 +123,7 @@ addEventListener("load",()=>{try{navigator.sendBeacon("/api/t?p="+encodeURICompo
 INFRA_ICONS = {
     "server": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>',
     "shield": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>',
+    "sparkles": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>',
 }
 
 
@@ -162,7 +163,7 @@ def render_infra_strip(partners):
         '<section class="infra-strip" id="infra-strip" aria-label="云服务与加速推荐">'
         '<div class="infra-head">'
         '<div class="infra-head-left">'
-        '<span class="infra-label">云端部署与加速推荐</span>'
+        '<span class="infra-label">生态与云服务推荐</span>'
         f'{note_html}'
         '</div>'
         '<button type="button" class="infra-close" data-infra-close="1" title="暂时收起" aria-label="暂时收起">'
@@ -196,7 +197,7 @@ def render_infra_sidebar(partners):
         )
     return (
         '<div class="infra-sidebar">'
-        f'<div class="modal-block-title" style="margin-bottom:0">云端托管与加速推荐{note_suffix}</div>'
+        f'<div class="modal-block-title" style="margin-bottom:0">生态与云服务推荐{note_suffix}</div>'
         f'{"".join(cards)}'
         '</div>'
     )
