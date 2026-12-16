@@ -144,7 +144,8 @@ def render_infra_strip(partners):
     note_html = f'<span class="infra-note">{esc(note)}</span>' if note else ""
     cards = []
     for it in partners["items"]:
-        accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
+        accent = it.get("accent")
+        accent_cls = f" infra-card-{accent}" if accent in ("mint", "violet", "amber") else ""
         icon_svg = INFRA_ICONS.get(it.get("icon"), INFRA_ICONS["server"])
         track_attr = f' data-track="{esc(it["track"])}"' if it.get("track") else ""
         cards.append(
@@ -182,7 +183,8 @@ def render_infra_sidebar(partners):
     note_suffix = f' · <span style="font-weight:400;color:var(--muted)">{esc(note)}</span>' if note else ""
     cards = []
     for it in partners["items"]:
-        accent_cls = " infra-card-mint" if it.get("accent") == "mint" else ""
+        accent = it.get("accent")
+        accent_cls = f" infra-card-{accent}" if accent in ("mint", "violet", "amber") else ""
         track_attr = f' data-track="{esc(it["track"])}"' if it.get("track") else ""
         cards.append(
             f'<a class="infra-card{accent_cls}" href="{esc(it["url"])}" target="_blank" rel="noopener sponsored"{track_attr}>'
