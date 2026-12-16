@@ -1071,6 +1071,14 @@ backTop.addEventListener("click", () => {
       });
     }
   }
+  const idxBtn = $("dsh-index-btn");
+  if (idxBtn) {
+    idxBtn.addEventListener("click", () => {
+      const url = idxBtn.dataset.copyIndex || "https://dsh-plugin-hub.cn/index.json";
+      copyText(url);
+      showToast("已复制索引地址！可在 DSH「插件 → 发现 → 添加索引源」中粘贴");
+    });
+  }
   document.addEventListener("click", (e) => {
     const a = e.target.closest("a[data-track]");
     if (!a) return;

@@ -5,7 +5,14 @@
 
 线上地址:https://dsh-plugin-hub.cn
 
-## 数据源(6 个)
+## 在 DeepSeek Harness「发现」中订阅本索引
+
+在 DeepSeek Harness 打开 **插件 → 发现 → 添加索引源**，填入以下任一地址即可直接浏览、筛选并一键安装本索引中的插件：
+
+- **JSON 索引地址（推荐，国内 EdgeOne 边缘加速）**：`https://dsh-plugin-hub.cn/index.json`
+- **Git 仓库地址**：`https://github.com/helloHupc/dsh-plugin-hub`（默认读取根目录 `index.json`）
+
+## 数据源(8 个)
 
 | 来源 | 说明 | 规模(实测) |
 |---|---|---|

@@ -318,6 +318,32 @@ a {
   color: var(--acc-bright);
 }
 
+.nav-dsh-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid var(--mint-border);
+  background: var(--mint-soft);
+  color: var(--mint);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.16s ease;
+}
+
+.nav-dsh-btn svg {
+  width: 14px;
+  height: 14px;
+}
+
+.nav-dsh-btn:hover {
+  background: var(--mint);
+  color: #06211e;
+}
+
 /* Hero Section */
 .hero {
   padding: 40px 0 30px;
@@ -2478,8 +2504,13 @@ a {
   .wrap {
     padding: 0 14px;
   }
-  .brand-sub, .sync-pill {
+  .brand-sub, .sync-pill, .nav-dsh-btn span {
     display: none;
+  }
+  .nav-dsh-btn {
+    width: 36px;
+    padding: 0;
+    justify-content: center;
   }
   .hero {
     padding: 26px 0 22px;
