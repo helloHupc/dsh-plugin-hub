@@ -41,6 +41,22 @@ class SearchDescriptionsTest(unittest.TestCase):
         self.assertEqual([item["description"] for item in parsed], ["Plain text", "Only English"])
         self.assertTrue(all(not item.get("description_zh") for item in parsed))
 
+    def test_market_keywords_augment_search_without_changing_visible_tags(self):
+        keywords = ["镜头工具", "Camera", "镜头工具", None, " ", "a" * 49]
+        source = {"plugins": [{
+            "repository": {"url": "https://github.com/example/dsh-camera"},
+            "description": "Camera",
+            "metadata": {"keywords": keywords},
+        }]}
+        parsed = aggregate["parse_market_pro"](source)
+        merged, _ = aggregate["merge_all"]({"market": parsed})
+        plugin = merged["example/dsh-camera"]
+        self.assertEqual(plugin["tags"], [])
+        record = self.prepare([plugin])[plugin["id"]]
+        self.assertEqual(record["search_keywords"], ["镜头工具"])
+        source["plugins"][0]["metadata"]["keywords"] = "not a list"
+        self.assertFalse(aggregate["parse_market_pro"](source)[0].get("search_keywords"))
+
     def prepare(self, plugins):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

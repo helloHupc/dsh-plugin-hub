@@ -63,6 +63,11 @@ const plugins = data.plugins.map((p) => {
       out[field] = extra;
     }
   }
+  if (Array.isArray(p.search_keywords)) {
+    const descriptions = [out.description, out.description_zh, out.description_en].join(" ").toLowerCase();
+    const extra = p.search_keywords.filter((word) => !descriptions.includes(word.toLowerCase()));
+    if (extra.length) out.search_keywords = extra;
+  }
   return out;
 });
 

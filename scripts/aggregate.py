@@ -422,12 +422,17 @@ def parse_market_pro(doc):
                 pass
         npm = p.get("name") if "npm" in labels and p.get("name") else None
         cat = meta.get("category")
+        keywords = meta.get("keywords")
+        terms = []
+        if isinstance(keywords, list):
+            terms = [k.strip() for k in keywords if isinstance(k, str) and 0 < len(k.strip()) <= 48]
         out.append({
             "full_name": full,
             "url": f"https://github.com/{full}",
             "description": desc,
             "description_zh": desc_zh,
             "description_en": desc_en,
+            "search_keywords": list(dict.fromkeys(terms))[:24],
             "stars": sort_keys.get("stars"),
             "pushed_at": pushed_at,
             "npm": npm,
@@ -549,6 +554,10 @@ def merge_all(parsed):
                 localized = r.get(field)
                 if localized and len(localized) > len(rec.get(field) or ""):
                     rec[field] = localized
+            # 检索词不参与分类，也不写入卡片标签。
+            if r.get("search_keywords"):
+                terms = rec.get("search_keywords", []) + r["search_keywords"]
+                rec["search_keywords"] = list(dict.fromkeys(terms))[:24]
             # stars:topic 实时值优先,缺失补其他源
             if src_id == "github_topic" and r.get("stars") is not None:
                 rec["stars"] = r["stars"]

@@ -318,6 +318,7 @@ function indexPlugins(list) {
       p.description || "",
       p.description_zh || "",
       p.description_en || "",
+      (p.search_keywords || []).join(" "),
       p.npm || "",
       p.language || "",
       (p.tags || []).join(" "),
