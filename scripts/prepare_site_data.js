@@ -55,6 +55,19 @@ const plugins = data.plugins.map((p) => {
   if (typeof out.description === "string") {
     out.description = out.description.slice(0, DESCRIPTION_LIMIT);
   }
+  // 搜索仅补充展示文案中缺少的译文，复用相同长度上限。
+  for (const field of ["description_zh", "description_en"]) {
+    if (typeof p[field] !== "string") continue;
+    const extra = p[field].slice(0, DESCRIPTION_LIMIT);
+    if (extra && !(out.description || "").includes(extra) && extra !== out.description_zh) {
+      out[field] = extra;
+    }
+  }
+  if (Array.isArray(p.search_keywords)) {
+    const descriptions = [out.description, out.description_zh, out.description_en].join(" ").toLowerCase();
+    const extra = p.search_keywords.filter((word) => !descriptions.includes(word.toLowerCase()));
+    if (extra.length) out.search_keywords = extra;
+  }
   return out;
 });
 

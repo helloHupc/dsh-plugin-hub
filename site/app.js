@@ -316,6 +316,9 @@ function indexPlugins(list) {
       p.name,
       p.owner,
       p.description || "",
+      p.description_zh || "",
+      p.description_en || "",
+      (p.search_keywords || []).join(" "),
       p.npm || "",
       p.language || "",
       (p.tags || []).join(" "),
@@ -526,7 +529,9 @@ function updateCats() {
 // ---- 筛选与排序 ----
 function computeList() {
   const q = state.query.trim().toLowerCase();
-  const words = q ? q.split(/\s+/).filter(Boolean) : [];
+  // 中英文相邻时沿用空格分词逻辑，例如 AI作品、AI 作品。
+  const words = q ? q.replace(/([a-z])([\u3400-\u9fff])/g, "$1 $2")
+    .replace(/([\u3400-\u9fff])([a-z])/g, "$1 $2").split(/\s+/).filter(Boolean) : [];
   const recentCutoff = state.anchorTs - 7 * 86400000;
 
   const list = state.data.plugins.filter((p) => {
